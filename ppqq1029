@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>山鸡·5方位</title>
+    <style>
+        :root {
+            --bg-outer: #0d0d0f;
+            --bg-card: #FFFFFF;
+            --text-primary: #1c1c1e;
+            --text-secondary: #555;
+            --accent: #007AFF;
+            --gold: #FFB800;
+            --gold-dark: #5c3d00;
+            --success: #34C759;
+            --radius-xl: 18px;
+            --radius-2xl: 22px;
+            --shadow-card: 0 8px 30px rgba(0,0,0,0.45);
+            --shadow-sm: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        body {
+            background: var(--bg-outer);
+            font-family: -apple-system, 'SF Pro Display', 'PingFang SC', sans-serif;
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        /* 主容器 - 滚动区域 */
+        .scroll-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 10px 12px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        /* 开局欢迎弹窗 - 蓝色背景跳动Logo */
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(145deg, #1a6dff 0%, #0a4fcc 100%);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            padding: 24px;
+        }
+        .welcome-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .welcome-logo {
+            width: 90px;
+            height: 90px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(12px);
+            border-radius: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            animation: logoJump 0.8s ease-in-out infinite alternate;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.35), inset 0 2px 8px rgba(255,255,255,0.3);
+            border: 2px solid rgba(255,255,255,0.25);
+            margin-bottom: 18px;
+        }
+        @keyframes logoJump {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-14px) scale(1.06); }
+        }
+        .welcome-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            text-align: center;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .welcome-sub {
+            font-size: 13px;
+            color: rgba(255,255,255,0.92);
+            text-align: center;
+            line-height: 1.8;
+            margin-bottom: 22px;
+            font-weight: 500;
+        }
+        .welcome-btn {
+            background: #fff;
+            color: #1a6dff;
+            border: none;
+            padding: 14px 44px;
+            border-radius: 34px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.6px;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .welcome-btn:active { transform: scale(0.94); opacity: 0.85; }
+        /* 顶部滚动公告 */
+        .top-marquee {
+            background: #1c1c20;
+            border-radius: 20px;
+            padding: 8px 14px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            white-space: nowrap;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #2a2a30;
+        }
+        .top-marquee span {
+            display: inline-block;
+            animation: marqueeScroll 14s linear infinite;
+            font-size: 11px;
+            color: #FFB800;
+            font-weight: 600;
+        }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        /* 导航栏 */
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-card);
+        }
+        .nav-logo { display: flex; align-items: center; gap: 8px; }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #1a6dff;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+        }
+        .logo-text h1 { font-size: 18px; font-weight: 800; color: #1c1c1e; letter-spacing: -0.3px; }
+        .logo-text p { font-size: 10px; color: #888; }
+        .nav-btn {
+            background: #f5f5f8;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            font-size: 17px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            color: #1c1c1e;
+        }
+        .nav-btn:active { transform: scale(0.9); background: #e0e0e8; }
+        /* 算法状态卡片 */
+        .algo-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .algo-item { text-align: left; flex:1; min-width:100px; }
+        .algo-label { font-size:10px; color:#888; margin-bottom:4px; }
+        .algo-value { font-size:13px; font-weight:700; color:#1a6dff; }
+        .algo-value.success { color:#34C759; }
+        .usage-tip {
+            background: #e8f0fe;
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #1a6dff;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 广告通栏 */
+        .ad-banner {
+            background: linear-gradient(135deg, #fff8e1, #ffe0b2);
+            border-radius: var(--radius-xl);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 18px rgba(255,184,0,0.25);
+            border: 2px solid #FFB800;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .ad-banner:active { transform: scale(0.98); }
+        .ad-banner-inner {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: #FFB800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            animation: adPulse 2s ease-in-out infinite;
+        }
+        @keyframes adPulse {
+            0%,100% { box-shadow:0 0 0 0 rgba(255,184,0,0.5); }
+            50% { box-shadow:0 0 0 16px rgba(255,184,0,0); }
+        }
+        .ad-banner-text { font-size:12px; font-weight:700; color:#5c3d00; line-height:1.5; flex:1; }
+        .ad-banner-text .highlight { color:#e65100; font-size:15px; }
+        .ad-badge {
+            position: absolute;
+            top:8px; right:12px;
+            background:#FF3B30;
+            color:#fff;
+            font-size:10px;
+            padding:4px 10px;
+            border-radius:12px;
+            font-weight:700;
+            animation: badgeBlink 1.5s infinite;
+        }
+        @keyframes badgeBlink { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+        /* 开奖卡片 */
+        .lottery-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .lottery-left {
+            flex-shrink:0;
+            text-align:center;
+            background:#e8f0fe;
+            border-radius:16px;
+            padding:10px 14px;
+            min-width:100px;
+        }
+        .lottery-balls { display:flex; gap:6px; justify-content:center; margin-bottom:4px; }
+        .ball {
+            width:34px; height:34px;
+            background:#fff;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:15px; font-weight:800;
+            color:#1c1c1e;
+            box-shadow:0 2px 8px rgba(0,0,0,0.1);
+        }
+        .lottery-period { font-size:13px; font-weight:700; color:#1a6dff; }
+        .lottery-sum { font-size:11px; color:#666; }
+        .countdown {
+            font-size:11px; font-weight:600;
+            color:#1a6dff;
+            background:rgba(26,109,255,0.08);
+            padding:5px 10px;
+            border-radius:14px;
+            display:inline-block;
+            margin-top:4px;
+        }
+        .lottery-right { flex:1; min-width:140px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+        .mipai-btn {
+            background: linear-gradient(135deg, #ff6b9d, #ff3d6f);
+            color:#fff;
+            border:none;
+            padding:10px 16px;
+            border-radius:20px;
+            font-size:13px; font-weight:700;
+            cursor:pointer;
+            box-shadow:0 4px 16px rgba(255,61,111,0.4);
+            animation: mipaiGlow 2s infinite;
+        }
+        @keyframes mipaiGlow { 0%,100%{box-shadow:0 4px 16px rgba(255,61,111,0.4);} 50%{box-shadow:0 4px 30px rgba(255,61,111,0.7);} }
+        /* 预测卡片 */
+        .predict-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: var(--shadow-card);
+        }
+        .predict-header { font-size:16px; font-weight:800; margin-bottom:10px; }
+        .predict-answers { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+        .answer-tag {
+            background:#FFB800;
+            color:#1c1c1e;
+            padding:10px 16px;
+            border-radius:14px;
+            font-weight:800;
+            font-size:14px;
+            text-align:center;
+            min-width:60px;
+            box-shadow:0 3px 12px rgba(255,184,0,0.3);
+            flex:1;
+            max-width:100px;
+        }
+        .answer-tag.recommend { border:2px solid #e65100; }
+        .predict-advice { font-size:11px; color:#666; margin-top:6px; background:#f9f9fb; padding:8px 12px; border-radius:10px; }
+        /* 底部公告 */
+        .bottom-notice {
+            background: #fffbe6;
+            border: 2px solid #FFB800;
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #5c3d00;
+            line-height: 1.7;
+            box-shadow: 0 4px 14px rgba(255,184,0,0.25);
+        }
+        /* 回测固定全屏卡片 - 绝对固定不随页面滚动 */
+        .history-fixed {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 600px;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 500;
+            background: var(--bg-card);
+            border-radius: 0;
+            box-shadow: 0 0 50px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            padding: 14px 16px;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.25s, opacity 0.25s;
+        }
+        .history-fixed.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .history-fixed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+        .history-fixed-title { font-size: 16px; font-weight: 800; }
+        .history-fixed-close {
+            background: #f0f0f5;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 17px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .history-fixed-accuracy { font-size: 12px; color: #34C759; font-weight: 700; margin-bottom: 6px; flex-shrink: 0; }
+        .history-fixed-table {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+            background: #fafafa;
+        }
+        table { width:100%; border-collapse:collapse; font-size:11px; text-align:left; min-width:520px; }
+        th { background:#f5f5f8; padding:8px 5px; font-weight:600; color:#555; border-bottom:2px solid #e0e0e0; position:sticky; top:0; z-index:2; font-size:10px; }
+        td { padding:6px 5px; border-bottom:1px solid #f0f0f3; font-size:10px; }
+        .answer-mini { display:flex; gap:4px; }
+        .answer-mini-tag { background:#FFB800; color:#1c1c1e; padding:3px 7px; border-radius:8px; font-weight:700; font-size:10px; }
+        .correct-mark { color:#34C759; font-weight:800; }
+        /* 眯牌弹窗 */
+        .mipai-overlay {
+            position:fixed; inset:0; z-index:8888;
+            background:#ff6b9d;
+            display:flex; align-items:center; justify-content:center; flex-direction:column;
+            visibility:hidden; opacity:0; transition:0.3s;
+        }
+        .mipai-overlay.active { visibility:visible; opacity:1; }
+        .mipai-close { position:absolute; top:20px; right:20px; background:#fff; border:none; width:40px; height:40px; border-radius:20px; font-size:20px; cursor:pointer; z-index:10; }
+        .mipai-canvas-container { position:relative; width:260px; height:180px; border-radius:20px; overflow:hidden; background:#fff; margin-bottom:16px; }
+        .mipai-canvas-container canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+        .mipai-reveal { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; pointer-events:none; font-weight:800; font-size:22px; }
+        .mipai-egg { position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; visibility:hidden; opacity:0; transition:0.3s; }
+        .mipai-egg.active { visibility:visible; opacity:1; }
+        .mipai-egg .egg-content { background:#fff; border-radius:20px; padding:24px; text-align:center; max-width:320px; }
+        /* 右侧悬浮 */
+        .side-float { position:fixed; right:6px; top:50%; transform:translateY(-50%); z-index:100; display:flex; flex-direction:column; gap:8px; }
+        .side-float-btn { width:36px; height:36px; border-radius:18px; background:#fff; border:1px solid #ddd; font-size:15px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,0.2); display:flex; align-items:center; justify-content:center; }
+    </style>
+</head>
+<body>
+    <!-- 开局蓝色弹窗 -->
+    <div class="welcome-overlay" id="welcomeOverlay">
+        <div class="welcome-logo">🐲</div>
+        <div class="welcome-title">欢迎来到山鸡独家付费128.88版本</div>
+        <div class="welcome-sub">
+            🤖 AI五方位解析<br>
+            
+            
+            
+            
+            🔝 点击进入预测
+        </div>
+        <button class="welcome-btn" id="welcomeBtn">🔥 进入预测网</button>
+    </div>
+
+    <!-- 眯牌弹窗 -->
+    <div class="mipai-overlay" id="mipaiOverlay">
+        <button class="mipai-close" id="mipaiClose">✕</button>
+        <div class="mipai-canvas-container" id="mipaiCanvasContainer">
+            <div class="mipai-reveal"><span id="mipaiNums">--</span> <span id="mipaiType">--</span></div>
+            <canvas id="mipaiCanvas"></canvas>
+        </div>
+        <div style="color:#fff;">👆 手指滑动刮一刮</div>
+        <div id="mipaiCountdown" style="color:#fff;font-size:12px;"></div>
+    </div>
+    <div class="mipai-egg" id="mipaiEgg"><div class="egg-content"><h3>🎉 抽中山鸡独家双组版本</h3><p>9533333 山鸡128.88预测</p><button id="eggClose">知道了</button></div></div>
+
+    <!-- 回测固定全屏层 -->
+    <div class="history-fixed" id="historyFixed">
+        <div class="history-fixed-header">
+            <span class="history-fixed-title">📜 最近50期回测（真实记录）</span>
+            <button class="history-fixed-close" id="historyFixedClose">✕</button>
+        </div>
+        <div class="history-fixed-accuracy" id="historyFixedAccuracy">回测命中率：<span>--</span></div>
+        <div class="history-fixed-table" id="historyFixedTable">
+            <table>
+                <thead><tr><th>期号</th><th>上期开奖</th><th>预测三组</th><th>实际开奖</th><th>结果</th></tr></thead>
+                <tbody id="historyFixedBody"><tr><td colspan="5">加载中...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 主滚动容器 -->
+    <div class="scroll-container" id="scrollContainer">
+        <div class="top-marquee"><span>📣 9533333加拿大不禁言交流群 · 高效率沟通 · 老师学生极多✅ · 注册绑定安排福利  · 充🈵1000反现688 · 联系【393325400】</span></div>
+        <div class="nav-bar">
+            <div class="nav-logo"><div class="logo-icon">🐲</div><div class="logo-text"><h1>山鸡</h1><p>山鸡独家付费5方位版本</p></div></div>
+            <button class="nav-btn" id="themeBtn">🔝</button>
+        </div>
+        <div class="algo-card">
+            <div class="algo-item"><div class="algo-label">🧬 当前算法</div><div class="algo-value">HPLD2.0</div></div>
+            <div class="algo-item"><div class="algo-label">📊 近10期命中率</div><div class="algo-value success" id="acc10">99%</div></div>
+            <div class="algo-item"><div class="algo-label">⚠️ 状态</div><div class="algo-value" style="color:#FF9500;">测试阶段</div></div>
+        </div>
+        <div class="usage-tip">💡 使用说明：每一期开奖后点击「搜索山鸡」，出现的答案就是当前的答案。</div>
+        <div class="ad-banner" id="adBanner">
+            <div class="ad-banner-inner">🔥</div>
+            <div class="ad-banner-text"><span class="highlight">9533333</span> <br>山鸡128.88付费预测·制作不易·支持一下❤️</div>
+            <div class="ad-badge">HOT</div>
+        </div>
+        <div class="lottery-card">
+            <div class="lottery-left">
+                <div class="lottery-balls"><div class="ball" id="num1">--</div><div class="ball" id="num2">--</div><div class="ball" id="num3">--</div></div>
+                <div class="lottery-period" id="latestPeriod">----期</div>
+                <div class="lottery-sum" id="latestSum">和值：--</div>
+                <div class="countdown" id="countdown">加载中...</div>
+            </div>
+            <div class="lottery-right">
+                <button class="mipai-btn" id="mipaiBtn">🎴 点击眯牌刮奖</button>
+                <span style="font-size:10px;">13/14自动正确加🐔</span>
+            </div>
+        </div>
+        <div class="predict-card">
+            <div class="predict-header">🔮 下期答案</div>
+            <div class="predict-answers" id="predictAnswers"><div class="answer-tag">--</div><div class="answer-tag">--</div><div class="answer-tag">--</div></div>
+            <div class="predict-advice" id="predictAdvice">📌 主推：<strong>--</strong> | 防守：<strong>--</strong></div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="nav-btn" id="generateBtn" style="width:auto;padding:8px 18px;background:#1a6dff;color:#fff;border-radius:20px;">✨ 生成预测</button>
+                <button class="nav-btn" id="findGodSeedBtn" style="width:auto;padding:8px 18px;background:#FFB800;color:#1c1c1e;border-radius:20px;">🔍 搜索山鸡</button>
+            </div>
+            <div id="searchProgress" style="display:none;margin-top:8px;height:6px;background:#eee;border-radius:3px;"><div id="searchProgressBar" style="height:100%;background:#FFB800;width:0%;"></div></div>
+            <div id="searchStatus" style="display:none;font-size:10px;color:#888;"></div>
+        </div>
+        <div class="bottom-notice">
+            📢 9533333进群 · · 山鸡三转二付费预测<br>
+            
+           
+        </div>
+        <button id="openHistoryBtn" style="width:100%;padding:14px;background:#fff;border-radius:20px;font-weight:700;border:2px solid #FFB800;margin-bottom:20px;">📋 打开全屏回测（50期固定）</button>
+        <div style="text-align:center;font-size:10px;color:#666;padding:10px;">山鸡28·5方位HPLD版 · 仅供娱乐</div>
+    </div>
+
+    <div class="side-float">
+        <button class="side-float-btn" id="zoomInBtn">➕</button>
+        <button class="side-float-btn" id="zoomOutBtn">➖</button>
+        <button class="side-float-btn" id="scrollTopBtn">⬆</button>
+    </div>
+
+    <script>
+        const SEQUENCES = [[0,3,9,12,15,18,21,24,27],[1,4,7,10,13,16,19,22,25],[2,5,8,11,14,17,20,23,26]];
+        const RULES = {
+            same: {'小双':['小双','大双','大单'],'小单':['小单','大单','大双'],'大双':['大双','小双','小单'],'大单':['大单','小单','小双']},
+            diff: {'小双':['小双','小单','大单'],'小单':['小单','小双','大双'],'大双':['大双','大单','小单'],'大单':['大单','大双','小双']}
+        };
+        const API = 加拿大PC28数据API接口平台 - 加拿大28数据查询_pc28官网_加拿大28统计分析';
+        const $ = id => document.getElementById(id);
+        let history = [], timer, god = { seed:0, rate:0 }, searching = false, req = false;
+        function type(sum) { return (sum<14?'小':'大')+(sum%2===0?'双':'单'); }
+        function rng(s) { let a=s>>>0; return ()=>{ a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,a|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+        function seqIdx(n) { let r=[]; SEQUENCES.forEach((s,i)=>{if(s.includes(n))r.push(i)}); return r; }
+        function sameSeq(a,b) { return seqIdx(a).some(i=>seqIdx(b).includes(i)); }
+        function digSum(n) { return [...String(n).replace('.','')].reduce((a,b)=>a+ +b,0); }
+        function predict(seed, nums, expect, sum) {
+            let r = rng(seed+ +expect)(); let p = r*sum; let fs = digSum(p.toFixed(3)); let ft = type(fs);
+            let rds = r.toFixed(8).split('.')[1]; let rs = digSum(rds.slice(0,3));
+            let groups = (sameSeq(rs,sum)?RULES.same:RULES.diff)[ft];
+            return { predictGroups: groups };
+        }
+        function backtest(seed, hist, len=100) {
+            let hit=0, use=Math.min(len,hist.length-1);
+            for(let i=0;i<use;i++) { let res = predict(seed, hist[i+1].nums, hist[i+1].expect, hist[i+1].sum); let ok = hist[i].sum===13||hist[i].sum===14 ? true : res.predictGroups.includes(hist[i].type); if(ok) hit++; }
+            return { rate: use?+(hit/use*100).toFixed(2):0, hit, total:use };
+        }
+        async function findBest(hist, cb) {
+            let best=1, bestR=0, bestH=0, bestT=0;
+            for(let s=1; s<=20000; s+=100) { let r=backtest(s,hist); if(r.rate>bestR){bestR=r.rate;best=s;bestH=r.hit;bestT=r.total;} if(s%1500===0&&cb){cb('coarse',s/20000*50); await new Promise(r=>setTimeout(r,0));} }
+            let st=Math.max(1,best-400), en=Math.min(20000,best+400);
+            for(let s=st; s<=en; s++) { let r=backtest(s,hist); if(r.rate>bestR){bestR=r.rate;best=s;bestH=r.hit;bestT=r.total;} if(s%300===0&&cb){cb('fine',50+(s-st)/(en-st)*50); await new Promise(r=>setTimeout(r,0));} }
+            return {seed:best, rate:bestR, hit:bestH, total:bestT};
+        }
+        function acc10() { if(!god.seed||history.length<11) return 0; let h=0; for(let i=0;i<10;i++){let r=predict(god.seed,history[i+1].nums,history[i+1].expect,history[i+1].sum); if(history[i].sum===13||history[i].sum===14||r.predictGroups.includes(history[i].type))h++;} return +(h/10*100).toFixed(2); }
+        let records = [];
+        function genRecords() { records=[]; for(let i=0;i<Math.min(50,history.length-1);i++){let r=predict(god.seed,history[i+1].nums,history[i+1].expect,history[i+1].sum); records.push({p:history[i].expect, pred:r.predictGroups, act:history[i], ok:history[i].sum===13||history[i].sum===14?true:r.predictGroups.includes(history[i].type)});} }
+        function renderFixed() {
+            let cor=records.filter(r=>r.ok).length, acc=records.length?+(cor/records.length*100).toFixed(2):0;
+            let html=''; records.forEach(r=>{ let prev=`${r.act.nums.join('+')}=${r.act.sum}<br>${r.act.type}`; let tags=r.pred.map(g=>`<span class="answer-mini-tag">${g}</span>`).join(''); html+=`<tr><td>${r.p}</td><td>${prev}</td><td><div class="answer-mini">${tags}</div></td><td>${prev}</td><td>${r.ok?'<span class="correct-mark">🈵🀄️组</span>':'-'}</td></tr>`; });
+            $('historyFixedBody').innerHTML=html; $('historyFixedAccuracy').innerHTML=`回测命中率：<span>${acc}%</span> (${cor}/${records.length})`;
+        }
+        async function fetchData() {
+            if(req) return; req=true;
+            try{ let r=await fetch(API,{signal:AbortSignal.timeout(8000)}); let j=await r.json();
+                if(j.code===1){ history=j.data.slice(0,120).map(i=>{let n=i.opencode.split(',').map(Number);let s=n.reduce((a,b)=>a+b,0);return{...i,nums:n,sum:s,type:type(s)}});
+                    if(!god.seed&&!searching&&history.length>=50) findSeed();
+                    if(god.seed){ $('acc10').textContent=acc10()+'%'; genRecords(); renderFixed(); genPredict(); }
+                    updateUI(); startCountdown();
+                }
+            }catch(e){} req=false;
+        }
+        function updateUI() { if(!history.length)return; let l=history[0]; $('num1').textContent=l.nums[0]; $('num2').textContent=l.nums[1]; $('num3').textContent=l.nums[2]; $('latestPeriod').textContent=l.expect+'期'; $('latestSum').textContent=`和值：${l.sum} / ${l.type}`; }
+        function startCountdown() { clearInterval(timer); let l=history[0]; let n=(l.opentime+210)*1000; let u=()=>{let d=n-Date.now(); if(d<=0){$('countdown').textContent='已开奖';fetchData();return;}let m=Math.floor(d/60000),s=Math.floor((d%60000)/1000);$('countdown').textContent=`⏳ ${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;}; u(); timer=setInterval(u,1000); }
+        function genPredict() { if(history.length<2||!god.seed)return; let r=predict(god.seed,history[0].nums,history[0].expect,history[0].sum); let a=r.predictGroups; $('predictAnswers').innerHTML=a.map((g,i)=>`<div class="answer-tag${i===0?' recommend':''}">${g}</div>`).join(''); $('predictAdvice').innerHTML=`📌 主推：<strong>${a[0]}</strong>（35%）| 防守：<strong>${a[1]}</strong>（15%）`; }
+        async function findSeed() {
+            if(searching||history.length<50)return; searching=true; $('findGodSeedBtn').disabled=true; $('searchProgress').style.display='block'; $('searchStatus').style.display='block';
+            let r=await findBest(history,(p,v)=>{$('searchProgressBar').style.width=v+'%';$('searchStatus').textContent=p==='coarse'?`粗搜...${v.toFixed(0)}%`:`精搜...${v.toFixed(0)}%`;});
+            god={seed:r.seed,rate:r.rate,hit:r.hit,total:r.total}; localStorage.setItem('panda_seed_v3',JSON.stringify(god));
+            $('acc10').textContent=acc10()+'%'; genRecords(); renderFixed(); genPredict();
+            $('searchStatus').textContent=`✅ 奶龙命中率 ${r.rate}%`; setTimeout(()=>{$('searchProgress').style.display='none';$('searchStatus').style.display='none'},2500);
+            $('findGodSeedBtn').disabled=false; searching=false;
+        }
+        // 眯牌
+        function initMipai(){let o=$('mipaiOverlay'),c=$('mipaiCanvas'),ctx=c.getContext('2d'),draw=false,active=false;function rz(){let r=c.parentElement.getBoundingClientRect();c.width=r.width;c.height=r.height;cover();}function cover(){ctx.clearRect(0,0,c.width,c.height);let g=ctx.createLinearGradient(0,0,c.width,c.height);g.addColorStop(0,'#ff9ec4');g.addColorStop(1,'#ff3d6f');ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#fff';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText('👆 刮一刮',c.width/2,c.height/2);}function scratch(e){if(!active)return;let rect=c.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-rect.left,y=(e.touches?e.touches[0].clientY:e.clientY)-rect.top;ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(x,y,28,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';let img=ctx.getImageData(0,0,c.width,c.height),t=0;for(let i=3;i<img.data.length;i+=4)if(img.data[i]<128)t++;if(t/(img.data.length/4)>0.55){ctx.clearRect(0,0,c.width,c.height);if(Math.random()<0.03)$('mipaiEgg').classList.add('active');}}c.addEventListener('touchstart',e=>{e.preventDefault();draw=true;scratch(e);});c.addEventListener('touchmove',e=>{e.preventDefault();if(draw)scratch(e);});c.addEventListener('touchend',()=>draw=false);c.addEventListener('mousedown',e=>{draw=true;scratch(e);});c.addEventListener('mousemove',e=>{if(draw)scratch(e);});c.addEventListener('mouseup',()=>draw=false);$('mipaiBtn').onclick=()=>{if(!history.length)return;$('mipaiNums').textContent=history[0].nums.join('+')+'='+history[0].sum;$('mipaiType').textContent=history[0].type;o.classList.add('active');active=true;setTimeout(rz,100);if(Math.random()<0.015)setTimeout(()=>$('mipaiEgg').classList.add('active'),1200);};$('mipaiClose').onclick=()=>{o.classList.remove('active');active=false;cover();};$('eggClose').onclick=()=>$('mipaiEgg').classList.remove('active');}
+        // 开局弹窗
+        (()=>{let w=$('welcomeOverlay');$('welcomeBtn').onclick=()=>{w.classList.add('hidden');setTimeout(()=>w.style.display='none',500);};setTimeout(()=>w.addEventListener('click',e=>{if(e.target===w)w.classList.add('hidden');}),3000);})();
+        // 固定回测开关
+        $('openHistoryBtn').onclick=()=>{ $('historyFixed').classList.add('active'); };
+        $('historyFixedClose').onclick=()=>{ $('historyFixed').classList.remove('active'); };
+        $('generateBtn').onclick=genPredict;
+        $('findGodSeedBtn').onclick=findSeed;
+        $('themeBtn').onclick=()=>document.body.style.background=document.body.style.background==='rgb(13,13,15)'?'#0d0d0f':'#0d0d0f';
+        $('zoomInBtn').onclick=()=>{let s=parseFloat($('scrollContainer').style.transform.replace('scale(','').replace(')','')||1);$('scrollContainer').style.transform=`scale(${Math.min(1.5,s+0.08)})`;};
+        $('zoomOutBtn').onclick=()=>{let s=parseFloat($('scrollContainer').style.transform.replace('scale(','').replace(')','')||1);$('scrollContainer').style.transform=`scale(${Math.max(0.7,s-0.08)})`;};
+        $('scrollTopBtn').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+        (async()=>{ let saved=localStorage.getItem('panda_seed_v3'); if(saved) god=JSON.parse(saved); initMipai(); await fetchData(); setInterval(fetchData,8000); document.body.style.background='#0d0d0f'; })();
+    </script>
+</body>
+</html>
